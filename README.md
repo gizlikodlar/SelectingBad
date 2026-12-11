@@ -1,5 +1,3 @@
-![Selecting Bad cover art, with a winter forest and an equipment radial menu](docs/images/cover.png)
-
 # Selecting Bad
 
 [![Version](https://img.shields.io/github/v/release/gizlikodlar/SelectingBad?style=flat&label=Version&labelColor=41454a&color=28679b)](https://github.com/gizlikodlar/SelectingBad/releases/latest)
@@ -66,6 +64,12 @@ Tested on **The Long Dark 2.61 (Steam)** with **MelonLoader 0.7.2**. The editor 
 ### Selecting Bad settings editor
 
 ![The Selecting Bad editor with independent switches for Bow, Torch, Arrow, and Storm Lantern](docs/images/settings-editor.png)
+
+## Cover art
+
+<p align="center">
+  <img src="docs/images/cover.png" alt="Selecting Bad cover art, with a winter forest and an equipment radial menu" width="50%">
+</p>
 
 ## Building from source
 
