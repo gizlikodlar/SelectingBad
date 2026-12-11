@@ -6,11 +6,17 @@
 [![Stars](https://img.shields.io/github/stars/gizlikodlar/SelectingBad.svg?style=flat&label=Stars&labelColor=41454a&color=925c00)](https://github.com/gizlikodlar/SelectingBad/stargazers)
 [![Watchers](https://img.shields.io/github/watchers/gizlikodlar/SelectingBad.svg?style=flat&label=Watchers&labelColor=41454a&color=6741a6)](https://github.com/gizlikodlar/SelectingBad/watchers)
 
-*Bad gear first. Good gear for later.*
+**Bad gear first. Good gear for later.**
+
+Tired of the radial menu automatically selecting your best equipment?
+
+Selecting Bad reverses this behavior. When selecting a bow, torch, or storm lantern through the radial menu (SPACE), the mod automatically prioritizes the lowest-condition usable item, allowing you to use worn equipment first and save your best gear for later.
 
 **More than just condition-based selection — a smarter, more intuitive radial menu.**
 
-Selecting Bad is a quality-of-life mod for The Long Dark by **gizlikodlar**. It brings the weakest usable gear to the front of the radial menu and makes it clear what you'll equip before you click.
+Selecting Bad also improves equipment counters, condition and fuel displays, and equipment switching, making the radial menu clearer and easier to use.
+
+Manual inventory selection remains unchanged.
 
 [![Download Latest Release — Stable](https://img.shields.io/badge/Download%20Latest%20Release-Stable-18743a?style=flat&labelColor=41454a)](https://github.com/gizlikodlar/SelectingBad/releases/latest)
 
