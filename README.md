@@ -19,17 +19,6 @@ Selecting Bad also improves equipment counters, condition and fuel displays, and
 Manual inventory selection remains unchanged.
 
 
-## Features
-
-- **Use worn gear first.** Bow, torch, and storm lantern slots automatically select the lowest-condition usable item of the chosen variant. Storm lanterns need fuel to qualify for automatic selection.
-- **See what you'll equip.** The radial menu excludes the item you're holding and displays the condition of the actual replacement. Storm lanterns also show that replacement's fuel level. A slot goes inactive when it has no usable replacement.
-- **Switch in one click.** Selecting a replacement puts away your current bow, unlit torch, or storm lantern and equips the item shown. When switching from a lit lantern, the game extinguishes it and returns it to inventory. Gear you put away can reappear as a candidate the next time you open the radial menu.
-- **Chain torches.** Switch from a burning torch to an unlit replacement in one click. The game drops the burning torch while equipping the replacement. The mod respects torch ignition and extinguishing transitions.
-- **Choose your preferences.** Bow, Torch, Arrow, and Storm Lantern settings are independent, apply on confirmation, and persist across restarts. The Mod Settings integration is optional.
-- **Keep your regular controls.** Manual inventory selection and the game's standard controls for putting away and dropping equipment still work as usual.
-
-**Know exactly what's left in your inventory.**
-
 If you have five usable torches and are holding one, the radial menu displays four available replacements instead of five. The currently equipped item is excluded, so the counter reflects what you can actually switch to.
 
 This makes it easier to understand how many usable replacements remain in your inventory without having to open it.
