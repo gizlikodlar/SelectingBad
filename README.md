@@ -16,9 +16,6 @@ Selecting Bad reverses this behavior. When selecting a bow, torch, or storm lant
 
 Selecting Bad also improves equipment counters, condition and fuel displays, and equipment switching, making the radial menu clearer and easier to use.
 
-Manual inventory selection remains unchanged.
-
-
 If you have five usable torches and are holding one, the radial menu displays four available replacements instead of five. The currently equipped item is excluded, so the counter reflects what you can actually switch to.
 
 This makes it easier to understand how many usable replacements remain in your inventory without having to open it.
