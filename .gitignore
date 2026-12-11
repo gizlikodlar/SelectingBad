@@ -1,0 +1,7 @@
+dist/
+bin/
+obj/
+*.dll
+*.pdb
+*.log
+/SelectingBad.json
