@@ -12,11 +12,12 @@ namespace SelectingBad
     internal sealed class SelectingBadSettings : JsonModSettings
     {
         private const string ModName = "Selecting Bad";
-        private static readonly string[] IconKeys = { "GEAR_Bow", "GEAR_Torch", "GEAR_Arrow" };
+        private static readonly string[] IconKeys = { "GEAR_Bow", "GEAR_Torch", "GEAR_Arrow", "GEAR_KeroseneLampB" };
 
         [Name("Bow — Select Lowest Condition")] public bool Bow = true;
         [Name("Torch — Select Lowest Condition")] public bool Torch = true;
         [Name("Arrow — Select Lowest Condition")] public bool Arrow = true;
+        [Name("Storm Lantern — Select Lowest Condition")] public bool Lantern = true;
 
         private readonly List<UICamera> mouseCameras = new();
         private readonly AsyncOperationHandle<GameObject>[] icons = new AsyncOperationHandle<GameObject>[IconKeys.Length];
@@ -28,6 +29,7 @@ namespace SelectingBad
         private bool draftBow;
         private bool draftTorch;
         private bool draftArrow;
+        private bool draftLantern;
 
         private SelectingBadSettings() : base("SelectingBad.json") { }
 
@@ -37,6 +39,7 @@ namespace SelectingBad
             settings.SetFieldVisible(nameof(Bow), false);
             settings.SetFieldVisible(nameof(Torch), false);
             settings.SetFieldVisible(nameof(Arrow), false);
+            settings.SetFieldVisible(nameof(Lantern), false);
             settings.AddToModSettings(ModName);
             settings.ApplyConfirmed();
             return settings.Draw;
@@ -77,6 +80,7 @@ namespace SelectingBad
             draftBow = Bow;
             draftTorch = Torch;
             draftArrow = Arrow;
+            draftLantern = Lantern;
             editorOpen = true;
             for (int i = 0; i < IconKeys.Length; i++)
                 icons[i] = AssetHelper.SafeLoadAssetAsync<GameObject>(IconKeys[i], false);
@@ -104,7 +108,7 @@ namespace SelectingBad
             try
             {
                 const float panelWidth = 600f;
-                const float panelHeight = 268f;
+                const float panelHeight = 316f;
                 Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, .83f));
                 float scale = Mathf.Min(Screen.width * .40f / panelWidth, Screen.height * .82f / panelHeight);
                 GUI.matrix = Matrix4x4.TRS(
@@ -119,12 +123,13 @@ namespace SelectingBad
                 DrawSwitch(66, 0, "Bow — Select Lowest Condition", ref draftBow);
                 DrawSwitch(114, 1, "Torch — Select Lowest Condition", ref draftTorch);
                 DrawSwitch(162, 2, "Arrow — Select Lowest Condition", ref draftArrow);
+                DrawSwitch(210, 3, "Storm Lantern — Select Lowest Condition", ref draftLantern);
 
-                if (GUI.Button(new Rect(24, 218, 178, 34), "Reset to Defaults"))
-                    draftBow = draftTorch = draftArrow = true;
-                if (GUI.Button(new Rect(336, 218, 112, 34), "Cancel"))
+                if (GUI.Button(new Rect(24, 266, 178, 34), "Reset to Defaults"))
+                    draftBow = draftTorch = draftArrow = draftLantern = true;
+                if (GUI.Button(new Rect(336, 266, 112, 34), "Cancel"))
                     CloseEditor();
-                else if (GUI.Button(new Rect(461, 218, 115, 34), "Confirm"))
+                else if (GUI.Button(new Rect(461, 266, 115, 34), "Confirm"))
                     ConfirmEditor();
             }
             finally { GUI.matrix = oldMatrix; }
@@ -166,6 +171,7 @@ namespace SelectingBad
             Bow = draftBow;
             Torch = draftTorch;
             Arrow = draftArrow;
+            Lantern = draftLantern;
             Save();
             Reload();
             ApplyConfirmed();
@@ -177,6 +183,7 @@ namespace SelectingBad
             SelectionOptions.BowEnabled = Bow;
             SelectionOptions.TorchEnabled = Torch;
             SelectionOptions.ArrowLowestCondition = Arrow;
+            SelectionOptions.LanternEnabled = Lantern;
         }
 
         private void CloseEditor()

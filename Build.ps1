@@ -39,6 +39,7 @@ $references = @(
     (Join-Path $interop 'UnityEngine.IMGUIModule.dll')
     (Join-Path $interop 'UnityEngine.TextRenderingModule.dll')
     (Join-Path $interop 'Il2CppTLD.Addressables.dll')
+    (Join-Path $interop 'Il2CppTLD.IntBackedUnit.dll')
     (Join-Path $interop 'Unity.Addressables.dll')
     (Join-Path $interop 'Unity.ResourceManager.dll')
     $ModSettingsPath

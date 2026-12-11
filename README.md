@@ -8,28 +8,39 @@
 
 Selecting Bad is a quality-of-life mod for The Long Dark by **gizlikodlar**. It brings the weakest usable gear to the front of the radial menu and makes it clear what you'll equip before you click.
 
-**Stable version:** v1.0.0
+**Stable version:** v1.1.0
 
 ## Features
 
-- **Use worn gear first.** Bow and torch slots automatically select the lowest-condition usable item of the chosen variant.
-- **See what's available.** The bow and torch radial slots exclude the item you're holding. The condition readout describes the item you'll equip, and the torch counter counts usable alternatives for that slot. A slot goes inactive when it has no usable replacement.
-- **Switch in one click.** Selecting a replacement puts away your current bow or unlit torch and equips the item shown. Gear you put away can reappear as a candidate the next time you open the radial menu.
+- **Use worn gear first.** Bow, torch, and storm lantern slots automatically select the lowest-condition usable item of the chosen variant. Storm lanterns need fuel to qualify for automatic selection.
+- **See what you'll equip.** The radial menu excludes the item you're holding and displays the condition of the actual replacement. Storm lanterns also show that replacement's fuel level. A slot goes inactive when it has no usable replacement.
+- **Switch in one click.** Selecting a replacement puts away your current bow, unlit torch, or storm lantern and equips the item shown. When switching from a lit lantern, the game extinguishes it and returns it to inventory. Gear you put away can reappear as a candidate the next time you open the radial menu.
 - **Chain torches.** Switch from a burning torch to an unlit replacement in one click. The game drops the burning torch while equipping the replacement. The mod respects torch ignition and extinguishing transitions.
-- **Choose your preferences.** Bow, Torch, and Arrow settings are independent, apply on confirmation, and persist across restarts. The Mod Settings integration is optional.
+- **Choose your preferences.** Bow, Torch, Arrow, and Storm Lantern settings are independent, apply on confirmation, and persist across restarts. The Mod Settings integration is optional.
 - **Keep your regular controls.** Manual inventory selection and the game's standard controls for putting away and dropping equipment still work as usual.
+
+**Know exactly what's left in your inventory.**
+
+If you have five usable torches and are holding one, the radial menu displays four available replacements instead of five. The currently equipped item is excluded, so the counter reflects what you can actually switch to.
+
+This makes it easier to understand how many usable replacements remain in your inventory without having to open it.
+
+The same principle applies to bows and storm lanterns. Empty storm lanterns are also excluded from the available replacement count.
+
+For bows, the held item is excluded from the slot's candidates. Numeric replacement counts are shown for torches and storm lanterns.
 
 ## Settings
 
-With Mod Settings installed, go to **Options → Mod Settings → Selecting Bad → Open Editor**. All three switches default to **ON**. Select **Confirm** to save and apply changes. **Cancel** discards the draft, and **Reset to Defaults** sets all three switches to ON for your next confirmation.
+With Mod Settings installed, go to **Options → Mod Settings → Selecting Bad → Open Editor**. All four switches default to **ON**. Select **Confirm** to save and apply changes. **Cancel** discards the draft, and **Reset to Defaults** sets all four switches to ON for your next confirmation.
 
 | Setting | ON | OFF |
 | --- | --- | --- |
 | **Bow** | Selects the lowest-condition usable bow of the chosen variant and enables the improved bow radial behavior. | Restores the game's original bow radial selection and interactions. |
 | **Torch** | Selects the lowest-condition usable torch of the chosen variant and enables the improved torch radial behavior, including counters and burning-torch switches. | Restores the game's original torch radial selection, displays, and interactions. |
 | **Arrow** | Uses the game's built-in lowest-condition selection for the chosen arrow type. | Prefers the highest-condition usable arrow of the chosen type when nocking an arrow. |
+| **Storm Lantern** | Selects the lowest-condition usable lantern with fuel and enables the improved lantern radial behavior. | Restores the game's original lantern radial selection, displays, and interactions. |
 
-Without Mod Settings, the mod runs with all three defaults. The bow and torch radial improvements stay enabled, and arrow selection uses the game's lowest-condition behavior.
+Without Mod Settings, the mod runs with all four defaults. The bow, torch, and storm lantern radial improvements stay enabled, and arrow selection uses the game's lowest-condition behavior.
 
 ## Installation and compatibility
 
@@ -48,7 +59,7 @@ Tested on **The Long Dark 2.61 (Steam)** with **MelonLoader 0.7.2**. The editor 
 
 ### Selecting Bad settings editor
 
-![The Selecting Bad editor with independent switches for Bow, Torch, and Arrow](docs/images/settings-editor.jpg)
+![The Selecting Bad editor with independent switches for Bow, Torch, Arrow, and Storm Lantern](docs/images/settings-editor.png)
 
 ## Building from source
 
