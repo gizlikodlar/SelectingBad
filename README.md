@@ -2,13 +2,19 @@
 
 # Selecting Bad
 
+[![Version](https://img.shields.io/github/v/release/gizlikodlar/SelectingBad?style=flat&label=Version&labelColor=41454a&color=28679b)](https://github.com/gizlikodlar/SelectingBad/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/gizlikodlar/SelectingBad/SelectingBad.dll?label=Total%20Downloads&displayAssetName=false&color=18743a)](https://github.com/gizlikodlar/SelectingBad/releases)
+[![Latest Downloads](https://img.shields.io/github/downloads/gizlikodlar/SelectingBad/latest/SelectingBad.dll?label=Latest%20Downloads&displayAssetName=false&color=28679b)](https://github.com/gizlikodlar/SelectingBad/releases/latest)
+[![Stars](https://img.shields.io/github/stars/gizlikodlar/SelectingBad.svg?style=flat&label=Stars&labelColor=41454a&color=925c00)](https://github.com/gizlikodlar/SelectingBad/stargazers)
+[![Watchers](https://img.shields.io/github/watchers/gizlikodlar/SelectingBad.svg?style=flat&label=Watchers&labelColor=41454a&color=6741a6)](https://github.com/gizlikodlar/SelectingBad/watchers)
+
 *Bad gear first. Good gear for later.*
 
 **More than just condition-based selection — a smarter, more intuitive radial menu.**
 
 Selecting Bad is a quality-of-life mod for The Long Dark by **gizlikodlar**. It brings the weakest usable gear to the front of the radial menu and makes it clear what you'll equip before you click.
 
-**Stable version:** v1.1.0
+[![Download Latest Release — Stable](https://img.shields.io/badge/Download%20Latest%20Release-Stable-18743a?style=flat&labelColor=41454a)](https://github.com/gizlikodlar/SelectingBad/releases/latest)
 
 ## Features
 
