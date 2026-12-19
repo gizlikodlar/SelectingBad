@@ -24,6 +24,18 @@ The same principle applies to bows and storm lanterns. Empty storm lanterns are 
 
 For bows, the held item is excluded from the slot's candidates. Numeric replacement counts are shown for torches and storm lanterns.
 
+## Dedication & Inspiration
+
+Selecting Bad is dedicated to **Zaknafein**, whose survival strategies in The Long Dark inspired the creation of this mod.
+
+His strategy of using the lowest-condition torches first to reduce carried weight more quickly was the original inspiration.
+
+Constantly searching for and manually selecting the lowest-condition torch while torch chaining can become tedious. Similarly, automatically selecting the best-condition bow when you would rather wear out an older one is not always desirable.
+
+Selecting Bad was created to eliminate these unnecessary inconveniences, making resource and weight management more intuitive without compromising the original survival experience.
+
+Thank you, Zaknafein, for the inspiration!
+
 ## Settings
 
 With Mod Settings installed, go to **Options → Mod Settings → Selecting Bad → Open Editor**. All four switches default to **ON**. Select **Confirm** to save and apply changes. **Cancel** discards the draft, and **Reset to Defaults** sets all four switches to ON for your next confirmation.
