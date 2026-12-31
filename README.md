@@ -10,19 +10,40 @@
 
 Tired of the radial menu automatically selecting your best equipment?
 
-Selecting Bad reverses this behavior. When selecting a bow, torch, or storm lantern through the radial menu (SPACE), the mod automatically prioritizes the lowest-condition usable item, allowing you to use worn equipment first and save your best gear for later.
+When you select a bow, torch, storm lantern, or firearm through the radial menu (SPACE), Selecting Bad prioritizes the lowest-condition usable item of that model. You can use worn equipment first and save your best gear for later.
 
 **More than just condition-based selection — a smarter, more intuitive radial menu.**
 
 Selecting Bad also improves equipment counters, condition and fuel displays, and equipment switching, making the radial menu clearer and easier to use.
 
-If you have five usable torches and are holding one, the radial menu displays four available replacements instead of five. The currently equipped item is excluded, so the counter reflects what you can actually switch to.
+The number beside an icon is the **total usable quantity of that variant**, including the one in your hand. The same rule applies to bows, torches, storm lanterns, flashlights, matches, stones, handheld flares, noise makers, hunting rifles, revolvers, shotguns, and distress pistols. Ruined gear and empty lanterns don't count. Lit torches and flares in your hand still count.
 
-This makes it easier to understand how many usable replacements remain in your inventory without having to open it.
+| Usable items | What you see |
+| --- | --- |
+| Two or more | The total count beside the icon for that model. |
+| One, in your pack | A selectable icon without a number. |
+| One, in your hand | A dimmed icon without a number. Clicking it leaves the item in your hand. |
+| None in your pack or hand | An empty slot. |
 
-The same principle applies to bows and storm lanterns. Empty storm lanterns are also excluded from the available replacement count.
+For example, when you hold one torch and carry one usable spare, the icon shows **2**. Selecting it equips the spare. When only the torch in your hand remains, the number disappears and the icon dims.
 
-For bows, the held item is excluded from the slot's candidates. Numeric replacement counts are shown for torches and storm lanterns.
+The radial menu keeps the icons visible while you light or extinguish a lantern or torch. Switching between items of that kind stays locked until the action finishes. If you're lighting a torch with a match, wait for it to catch before opening the wheel. Opening it early can interrupt ignition and cost you the match.
+
+Red and marine flares have separate counts. A spent, wet, or thrown flare cannot be selected as a replacement. Stone stacks count by the number of units.
+
+Wooden and cardboard matches have separate counts. A burning match and two unused matches of that type show **3**. When you hold the last match of a type, its icon dims and the other type remains available.
+
+Standard and long-lasting flashlights have separate counts. The wheel checks stored battery charge, so a charged flashlight still counts outside an aurora. A drained spare does not count.
+
+The light source wheel has eight slots for nine possible item types. Selecting Bad keeps the game's slot order. If you carry all nine, the long-lasting flashlight has no free slot.
+
+Noise makers keep the game's selection order. If you open the weapon wheel with a lit fuse, the noise maker slot stays dimmed and cannot be clicked, even with spares. The count includes the one in your hand. For example, one lit noise maker and two usable spares show a dimmed **3**. After it goes off, close and reopen the wheel to see the two remaining noise makers in an active slot. A single noise maker has no number.
+
+Hunting rifles, revolvers, and distress pistols prioritize the lowest-condition usable gun of the selected model. Ammunition does not affect priority or the number of usable guns. For example, an unloaded 25% revolver takes priority over a loaded 90% revolver of the same model. The same rule covers shotguns in code. The shotgun was unavailable in our test installation, so only simulated tests cover it.
+
+Revolvers, distress pistols, and handheld flares keep the game's two-step interaction. When you have a spare, select the slot once to put away the current item, then select it again to equip an item. The wheel checks the available guns again, so it can select the one you just put away if it has the lowest condition. A lit flare drops to the ground when you put it away.
+
+Bear spears keep their original radial behavior.
 
 ## Dedication & Inspiration
 
@@ -38,7 +59,7 @@ Thank you, Zaknafein, for the inspiration!
 
 ## Settings
 
-With Mod Settings installed, go to **Options → Mod Settings → Selecting Bad → Open Editor**. All four switches default to **ON**. Select **Confirm** to save and apply changes. **Cancel** discards the draft, and **Reset to Defaults** sets all four switches to ON for your next confirmation.
+With Mod Settings installed, go to **Options → Mod Settings → Selecting Bad → Open Editor**. All switches default to **ON**. Select **Confirm** to save and apply changes. **Cancel** discards the draft, and **Reset to Defaults** sets all switches to ON for your next confirmation.
 
 | Setting | ON | OFF |
 | --- | --- | --- |
@@ -46,8 +67,11 @@ With Mod Settings installed, go to **Options → Mod Settings → Selecting Bad 
 | **Torch** | Selects the lowest-condition usable torch of the chosen variant and enables the improved torch radial behavior, including counters and burning-torch switches. | Restores the game's original torch radial selection, displays, and interactions. |
 | **Arrow** | Uses the game's built-in lowest-condition selection for the chosen arrow type. | Prefers the highest-condition usable arrow of the chosen type when nocking an arrow. |
 | **Storm Lantern** | Selects the lowest-condition usable lantern with fuel and enables the improved lantern radial behavior. | Restores the game's original lantern radial selection, displays, and interactions. |
+| **Firearms** | Counts usable guns by model, dims the last one in hand, and prioritizes the lowest-condition usable gun of that model. | Restores the original firearm slots and selection. |
 
-Without Mod Settings, the mod runs with all four defaults. The bow, torch, and storm lantern radial improvements stay enabled, and arrow selection uses the game's lowest-condition behavior.
+Stones, handheld flares, noise makers, flashlights, and matches use the improved radial display automatically and keep the game's selection order.
+
+Without Mod Settings, all features use their defaults.
 
 ## Installation and compatibility
 
@@ -66,7 +90,7 @@ Tested on **The Long Dark 2.61 (Steam)** with **MelonLoader 0.7.2**. The editor 
 
 ### Selecting Bad settings editor
 
-![The Selecting Bad editor with independent switches for Bow, Torch, Arrow, and Storm Lantern](docs/images/settings-editor.png)
+![The Selecting Bad editor with five condition settings for bows, torches, arrows, storm lanterns, and firearms](docs/images/settings-editor.png)
 
 ## Cover art
 
@@ -83,6 +107,8 @@ The build uses the .NET 6 runtime, a Roslyn C# compiler, and the interop assembl
 ```
 
 Pass `-Compiler` to point to a specific Roslyn `csc.dll`, `-RuntimeDir` to select a .NET 6 runtime directory, or `-ModSettingsPath` if the Mod Settings reference is outside the game's `Mods` folder. The build writes `dist/SelectingBad.dll`.
+
+Run `.\tests\Test.ps1 -Compiler '<path to csc.dll>'` to check the selection and counting rules with simulated gear. The test doubles are excluded from the mod build.
 
 ## License
 

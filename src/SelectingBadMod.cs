@@ -5,14 +5,14 @@ using HarmonyLib;
 using Il2Cpp;
 using Il2CppSystem.Collections.Generic;
 using Il2CppTLD.Gear;
-using Il2CppTLD.IntBackedUnit;
 using MelonLoader;
 using UnityEngine;
+using static SelectingBad.RadialGearRules;
 
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
-[assembly: AssemblyInformationalVersion("1.1.0")]
-[assembly: MelonInfo(typeof(SelectingBad.SelectingBadMod), "Selecting Bad", "1.1.0", "gizlikodlar")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyInformationalVersion("1.1.1")]
+[assembly: MelonInfo(typeof(SelectingBad.SelectingBadMod), "Selecting Bad", "1.1.1", "gizlikodlar")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: MelonOptionalDependencies("ModSettings")]
 
@@ -43,22 +43,6 @@ namespace SelectingBad
         private void RegisterSettings() => drawSettings = SelectingBadSettings.Register();
 
         public override void OnGUI() => drawSettings?.Invoke();
-    }
-
-    internal static class SelectionOptions
-    {
-        internal static bool BowEnabled { get; set; } = true;
-        internal static bool TorchEnabled { get; set; } = true;
-        internal static bool ArrowLowestCondition { get; set; } = true;
-        internal static bool LanternEnabled { get; set; } = true;
-    }
-
-    internal enum RadialGearKind
-    {
-        None,
-        Bow,
-        Torch,
-        Lantern
     }
 
     [HarmonyPatch(typeof(Inventory), nameof(Inventory.GetLowestConditionArrow))]
@@ -100,8 +84,7 @@ namespace SelectingBad
     {
         private static void Postfix(List<GearItem> __result)
         {
-            if ((!SelectionOptions.BowEnabled && !SelectionOptions.TorchEnabled && !SelectionOptions.LanternEnabled)
-                || __result == null || __result.Count == 0)
+            if (__result == null || __result.Count == 0)
                 return;
 
             var inventory = GameManager.GetInventoryComponent();
@@ -123,13 +106,8 @@ namespace SelectingBad
                 if (!IsEnabled(kind))
                     continue;
 
+                // Keep torch and lantern replacements visible during temporary transitions.
                 bool holdingSameType = kind == heldKind;
-                if (holdingSameType && IsSwitchBlocked(kind, heldItem))
-                {
-                    __result[slot] = null;
-                    continue;
-                }
-
                 if (kind == RadialGearKind.Torch && !holdingSameType
                     && (selected.m_TorchItem.IsBurning() || HasFlameTransition(selected.m_TorchItem)))
                     continue;
@@ -137,89 +115,65 @@ namespace SelectingBad
                 matches ??= new List<GearItem>();
                 inventory.GetItems(Utils.SanitizePrefabName(selected.name), matches);
 
-                bool selectedEligible = IsEligible(selected, heldItem, player, kind);
+                var best = FindTarget(selected, heldItem, player, matches, kind);
+                // Keep the game's original fallback for an unequipped bow or torch.
+                if (!best && !holdingSameType && kind is RadialGearKind.Bow or RadialGearKind.Torch)
+                    continue;
+
                 // A null entry keeps the native slot position and disables its radial arm.
-                var best = selectedEligible || (!holdingSameType && kind != RadialGearKind.Lantern) ? selected : null;
-                float bestCondition = selectedEligible
-                    ? selected.GetNormalizedCondition()
-                    : float.PositiveInfinity;
-
-                for (int i = 0; i < matches.Count; i++)
+                if (!best && CanShowHeldIcon(heldItem, selected, player, kind))
                 {
-                    var candidate = matches[i];
-                    if (candidate == selected || !IsEligible(candidate, heldItem, player, kind))
-                        continue;
-
-                    float condition = candidate.GetNormalizedCondition();
-                    if (condition < bestCondition)
-                    {
-                        best = candidate;
-                        bestCondition = condition;
-                    }
+                    // Only a lit noise maker can disable a slot that still has usable spares.
+                    int count = kind == RadialGearKind.NoiseMaker
+                        ? CountUsable(selected, heldItem, player, matches, kind) : 1;
+                    HeldGearIcon.Remember(slot, heldItem, count);
                 }
 
                 if (best != selected)
                     __result[slot] = best;
             }
         }
+    }
 
-        internal static RadialGearKind GetKind(GearItem item)
+    [HarmonyPatch]
+    internal static class HeldGearIcon
+    {
+        // These menus build their own arms. Keep the native slot only for the current build.
+        private static (int Slot, GearItem Item, int Count) pending;
+
+        private static System.Collections.Generic.IEnumerable<MethodBase> TargetMethods()
         {
+            yield return AccessTools.Method(typeof(Panel_ActionsRadial), nameof(Panel_ActionsRadial.ShowLightSourceRadial));
+            yield return AccessTools.Method(typeof(Panel_ActionsRadial), nameof(Panel_ActionsRadial.ShowWeaponRadial));
+        }
+
+        private static void Prefix() => pending = default;
+
+        internal static void Remember(int slot, GearItem item, int count) => pending = (slot, item, count);
+
+        private static void Postfix(Panel_ActionsRadial __instance)
+        {
+            var (slot, item, count) = pending;
+            pending = default;
             if (!item)
-                return RadialGearKind.None;
-            if (item.m_TorchItem)
-                return RadialGearKind.Torch;
-            if (item.m_BowItem)
-                return RadialGearKind.Bow;
-            return item.m_KeroseneLampItem ? RadialGearKind.Lantern : RadialGearKind.None;
-        }
+                return;
 
-        internal static bool IsEnabled(RadialGearKind kind) => kind switch
-        {
-            RadialGearKind.Bow => SelectionOptions.BowEnabled,
-            RadialGearKind.Torch => SelectionOptions.TorchEnabled,
-            RadialGearKind.Lantern => SelectionOptions.LanternEnabled,
-            _ => false
-        };
+            var arms = __instance.m_RadialArms;
+            if (arms == null || slot >= arms.Length)
+                return;
 
-        internal static bool IsEligible(GearItem item, GearItem heldItem, PlayerManager player, RadialGearKind kind)
-        {
-            if (!item || item == heldItem || item.IsWornOut() || !(item.CurrentHP > 0f)
-                || !player.ItemCanEquipInHands(item))
-                return false;
+            var arm = arms[slot];
+            if (!arm || arm.m_RadialArmEnabled || !arm.IsEmpty() || !arm.m_Texture)
+                return;
 
-            if (kind == RadialGearKind.Bow)
-                return item.m_BowItem;
+            var icon = item.GetInventoryIconTexture();
+            if (!icon)
+                return;
 
-            if (kind == RadialGearKind.Lantern)
-            {
-                var lamp = item.m_KeroseneLampItem;
-                return lamp && lamp.m_CurrentFuelLiters > ItemLiquidVolume.Zero && !HasLampTransition(lamp);
-            }
-
-            var torch = item.m_TorchItem;
-            return torch && torch.CanBeLit() && !HasFlameTransition(torch);
-        }
-
-        internal static bool HasFlameTransition(TorchItem torch)
-        {
-            return torch && (torch.IsPaused() || torch.IsSetToIgniteAfterDelay() || torch.IsExtinguishing());
-        }
-
-        private static bool HasLampTransition(KeroseneLampItem lamp) =>
-            lamp && (lamp.IsIgnitingOrExtinguishing() || lamp.IsPaused());
-
-        internal static bool IsSwitchBlocked(RadialGearKind kind, GearItem heldItem)
-        {
-            if (!heldItem)
-                return false;
-            return kind switch
-            {
-                RadialGearKind.Torch => HasFlameTransition(heldItem.m_TorchItem),
-                RadialGearKind.Lantern => heldItem.m_KeroseneLampItem
-                    && (heldItem.IsUnequipInProgress() || HasLampTransition(heldItem.m_KeroseneLampItem)),
-                _ => false
-            };
+            // The texture overload leaves the disabled arm without gear or a click callback.
+            arm.OverrideSpriteWithGearIcon(icon, true, string.Empty);
+            RadialGearCount.SetLabel(arm, count);
+            Utils.SetActive(arm.m_Texture.gameObject, true);
         }
     }
 
@@ -229,8 +183,8 @@ namespace SelectingBad
         private static bool Prefix(Panel_ActionsRadial __instance, GearItem __0, out GearItem __state)
         {
             __state = null;
-            var kind = RadialGearSelection.GetKind(__0);
-            if (!RadialGearSelection.IsEnabled(kind))
+            var kind = GetKind(__0);
+            if (!IsEnabled(kind))
                 return true;
 
             var player = GameManager.GetPlayerManagerComponent();
@@ -238,24 +192,22 @@ namespace SelectingBad
                 return true;
 
             var held = player.m_ItemInHands;
-            if (kind == RadialGearKind.Lantern
-                && (!__0.m_InPlayerInventory || !RadialGearSelection.IsEligible(__0, held, player, kind)
-                    || RadialGearSelection.IsSwitchBlocked(kind, held) || player.m_QueuedEquipItem
-                    || !player.IsReadyToEquip()))
-                return false;
+            if (!UsesDirectSwitch(kind))
+                return !IsSwitchBlocked(kind, held);
 
-            if (!held)
+            bool switching = held && kind == GetKind(held)
+                && (kind != RadialGearKind.Rifle || SameModel(held, __0));
+            bool requireReady = kind == RadialGearKind.Lantern || (switching && kind == RadialGearKind.Rifle);
+            if (!switching && !requireReady)
                 return true;
 
-            if (__0 == held)
+            if (!__0.m_InPlayerInventory || !CanSelect(__0, held, player, kind) || IsSwitchBlocked(kind, held))
+                return false;
+            if (requireReady && (player.m_QueuedEquipItem || !player.IsReadyToEquip()))
                 return false;
 
-            if (kind != RadialGearSelection.GetKind(held))
+            if (!switching)
                 return true;
-
-            if (kind != RadialGearKind.Lantern && (RadialGearSelection.IsSwitchBlocked(kind, held)
-                || !__0.m_InPlayerInventory || !RadialGearSelection.IsEligible(__0, held, player, kind)))
-                return false;
 
             bool droppingLitTorch = kind == RadialGearKind.Torch && held.m_TorchItem.IsBurning();
             if (held.IsUnequipInProgress() || player.m_QueuedEquipItem)
@@ -264,7 +216,7 @@ namespace SelectingBad
             if (!droppingLitTorch)
             {
                 if (!player.CanHolsterItemInHand())
-                    return kind != RadialGearKind.Lantern;
+                    return !requireReady;
 
                 __state = held;
                 return true;
@@ -296,15 +248,29 @@ namespace SelectingBad
         }
     }
 
+    // Placement bypasses UseItem. Keep the same transition lock for the secondary action.
+    [HarmonyPatch(typeof(RadialMenuArm), nameof(RadialMenuArm.DoAltClickAction))]
+    internal static class RadialGearPlacement
+    {
+        private static bool Prefix(RadialMenuArm __instance)
+        {
+            var kind = GetKind(__instance.GetGearItem());
+            if (!IsEnabled(kind))
+                return true;
+
+            var player = GameManager.GetPlayerManagerComponent();
+            return !player || !IsSwitchBlocked(kind, player.m_ItemInHands);
+        }
+    }
+
     [HarmonyPatch(typeof(RadialMenuArm), nameof(RadialMenuArm.UpdateStackLabel))]
-    internal static class RadialLightSourceCount
+    internal static class RadialGearCount
     {
         private static void Postfix(RadialMenuArm __instance)
         {
             var item = __instance.GetGearItem();
-            var kind = RadialGearSelection.GetKind(item);
-            if ((kind != RadialGearKind.Torch && kind != RadialGearKind.Lantern)
-                || !RadialGearSelection.IsEnabled(kind))
+            var kind = GetKind(item);
+            if (!IsEnabled(kind))
                 return;
 
             var inventory = GameManager.GetInventoryComponent();
@@ -313,20 +279,13 @@ namespace SelectingBad
                 return;
 
             var held = player.m_ItemInHands;
-            int count = 0;
-            if (!RadialGearSelection.IsSwitchBlocked(kind, held))
-            {
-                var matches = new List<GearItem>();
-                inventory.GetItems(Utils.SanitizePrefabName(item.name), matches);
-                for (int i = 0; i < matches.Count; i++)
-                {
-                    if (RadialGearSelection.IsEligible(matches[i], held, player, kind))
-                        count++;
-                }
-            }
-
-            __instance.m_StackLabel.text = count > 0 ? count.ToString() : string.Empty;
+            var matches = new List<GearItem>();
+            inventory.GetItems(Utils.SanitizePrefabName(item.name), matches);
+            SetLabel(__instance, CountUsable(item, held, player, matches, kind));
         }
+
+        internal static void SetLabel(RadialMenuArm arm, int count) =>
+            arm.m_StackLabel.text = count > 1 ? count.ToString() : string.Empty;
     }
 
     [HarmonyPatch(typeof(Panel_ActionsRadial), nameof(Panel_ActionsRadial.UpdateDisplayText))]
@@ -381,7 +340,7 @@ namespace SelectingBad
         {
             var player = GameManager.GetPlayerManagerComponent();
             var held = player ? player.m_ItemInHands : null;
-            if (!held || !held.m_TorchItem || held == item || RadialGearSelection.HasFlameTransition(held.m_TorchItem))
+            if (!held || !held.m_TorchItem || held == item || HasFlameTransition(held.m_TorchItem))
                 return;
 
             // Vanilla renders the held torch's condition even when this arm targets another.
